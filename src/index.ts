@@ -2,6 +2,12 @@ import { openapi } from "@elysia/openapi";
 import { Elysia } from "elysia";
 import lotusRouter from "./routes/lotus";
 
+Object.defineProperty(BigInt.prototype, "toJSON", {
+  value() {
+    return this.toString();
+  },
+});
+
 const app = new Elysia();
 const port = Number(process.env.PORT ?? 3000);
 
