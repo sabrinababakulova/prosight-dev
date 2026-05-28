@@ -10,4 +10,34 @@ generator client {
 
 datasource db {
   provider = "postgresql"
+  schemas  = ["rnacen"]
+}
+
+model RncLocus {
+  id              BigInt            @id @default(autoincrement())
+  assemblyId      String            @map("assembly_id")
+  locusName       String            @map("locus_name")
+  publicLocusName String            @unique(map: "rnc_locus_public_locus_name_key") @map("public_locus_name")
+  chromosome      String
+  strand          String
+  locusStart      Int               @map("locus_start")
+  locusStop       Int               @map("locus_stop")
+  memberCount     Int               @map("member_count")
+  members         RncLocusMember[]
+
+  @@unique([assemblyId, locusName], map: "rnc_locus_assembly_id_locus_name_key")
+  @@map("rnc_locus")
+  @@schema("rnacen")
+}
+
+model RncLocusMember {
+  id               BigInt   @id @default(autoincrement())
+  ursTaxid         String   @map("urs_taxid")
+  regionId         Int      @unique(map: "rnc_locus_members_region_id_key") @map("region_id")
+  locusId          BigInt   @map("locus_id")
+  membershipStatus String   @map("membership_status")
+  locus            RncLocus @relation(fields: [locusId], references: [id], map: "rnc_locus_members_locus_id_fkey")
+
+  @@map("rnc_locus_members")
+  @@schema("rnacen")
 }
